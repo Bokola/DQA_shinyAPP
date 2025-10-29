@@ -1,0 +1,10 @@
+https://jrwalk.github.io/pages/projects/pipelines
+https://www.r-bloggers.com/2020/09/building-a-simple-pipeline-in-r/
+https://www.r-bloggers.com/2019/04/how-to-easily-automate-r-analysis-modeling-and-development-work-using-ci-cd-with-working-examples-2/
+https://towardsdatascience.com/how-to-build-data-engineering-pipelines-at-scale-6f4dd3746e7e
+https://arrow.apache.org/cookbook/
+# functional data analysis
+https://rviews.rstudio.com/2021/05/04/functional-data-analysis-in-r/
+https://github.com/r-lib/actions
+https://www.google.com/search?q=shiny+theme+and+text+fonts+-+r+shiny&sxsrf=ALiCzsbiI4eYnIDM1kC_7YEBQyH0DZZ7zg%3A1658755277116&ei=zZjeYvneBsSia8-ppbAP&ved=0ahUKEwi5-b74kJT5AhVE0RoKHc9UCfYQ4dUDCA4&uact=5&oq=shiny+theme+and+text+fonts+-+r+shiny&gs_lcp=Cgdnd3Mtd2l6EAMyBQghEKABMgUIIRCgAToECCMQJzoFCAAQkQI6CwgAEIAEELEDEIMBOgUIABCABDoICAAQsQMQgwE6BAgAEEM6CgguEMcBENEDEEM6BAguEEM6BQgAELEDOggILhCABBCxAzoICAAQgAQQsQM6CwguEIAEELEDENQCOggILhCABBDUAjoFCC4QgAQ6CwguEIAEEMcBEK8BOgcIABCABBAKOgYIABAeEBY6BQgAEIYDOggIIRAeEBYQHToHCCEQChCgAToKCCEQHhAPEBYQHUoECEEYAEoECEYYAFAAWNxhYItlaABwAHgBgAHXDIgBlXqSARAyLTE5LjcuMy4xLjQuMS4xmAEAoAEBwAEB&sclient=gws-wiz
+https://shiny.rstudio.com/app-stories/weather-lookup-bslib.html

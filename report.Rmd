@@ -1,0 +1,150 @@
+---
+title: "Report"
+output: html_document
+date: '`r format(Sys.Date(), "%B %d, %Y")`'
+params:
+  app: NA
+  event: NA
+  dag: NA
+editor_options:
+  chunk_output_type: console
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE,
+                      include = TRUE,
+                      # base_dir = "figures/",
+                      # fig.path = "figures/",
+                      fig.align = "center",
+                      fig.width = 6.5, 
+                      fig.height = 4, 
+                      dev = "png",
+                      cache = FALSE,
+                      message = FALSE,
+                      warning = FALSE,
+                      results = "asis")
+options(tinytex.verbose = TRUE)
+options(width = 600)
+```
+
+```{r}
+# use params value in headings
+# if(params$event != "NA"){
+#   cat("#","Event: ",  params$event,  "\n")
+# }else{
+#   cat("#","Data Access Group: ",  params$dag,  "\n")
+# }
+
+if(params$app == "completeness"){
+  cat("#","Event: ",  params$event,  "\n")
+}else{
+  cat("#","Data Access Group: ",  params$dag,  "\n")
+}
+```
+
+
+```{r}
+library(tidyverse)
+library(flextable)
+library(magrittr)
+library(janitor)
+```
+
+```{r}
+# tempdata <- file.path(tempdir(), "checked.csv")
+# file.copy("checked.csv", tempdata, overwrite = T)
+dat <- readr::read_csv(file.path(here::here(), "output",  "checked.csv"))
+dat <- dat|>mutate(
+  enrl_region = ifelse(grepl("^R", enrl_region),"A", "B")
+) |>
+  select(-c(enrl_co_name,enrl_hf_name,enrl_visit_date))
+
+dat_1 <- readr::read_csv(file.path(here::here(), "output",  "progress.csv")) |>
+  mutate(visit = gsub("_", " ", visit))
+enrolled <- readr::read_csv(file.path(here::here(), "output", "enrolled.csv"))
+enrolled_n <- enrolled |> group_by(redcap_data_access_group) |>
+  summarize(n = n()) |>
+  adorn_totals()
+# unique(dat$event)
+# if(params$event != "NA") {
+  events <- case_when(params$event == "Total" ~ unique(dat$event),
+                      TRUE ~ params$event)
+  events <- unique(events)
+  dat_completeness <- dat |> filter(event %in% events)
+# } else{
+  dags <- case_when(params$dag == "Total" ~ unique(dat_1$data_access_group),
+                    TRUE ~ params$dag)
+  dags <- unique(dags)
+  
+  dat_progress <- dat_1 |> filter(data_access_group %in% dags)
+# }
+
+
+```
+
+```{r}
+# fig.cap= "\\label{fig:bar} Top 10 count of reported NAs by variable"
+if(params$app == "completeness"){
+  dat_completeness |>
+  group_by(variable) |>
+  summarize(n = n()) |>
+  slice(1:10) |>
+ggplot(aes(x = reorder(variable, -n), y = n)) +
+  geom_bar(
+    stat = "identity"
+    # , fill = "steelblue"
+  ) +
+  xlab("variable") + ylab("count of NAs/out of range") + 
+  ggtitle("Top 10 variables") +
+  # theme(plot.title = element_text(hjust = 0.5)) + # center title
+  coord_flip() +
+  # theme_minimal_hgrid(rel_small = 1)
+  theme_bw() + 
+  theme(
+    axis.text = element_text(size = 12),
+    axis.title = element_text(size = 14)
+  )
+                
+   
+} else{
+  tot <- enrolled_n |>filter(
+    redcap_data_access_group == params$dag
+  ) |> pull(n)
+  
+  dat_progress |> group_by(visit) |>
+    summarize(n = n()) |>
+    ggplot(aes(x = visit, y = n/tot)) +
+    geom_bar(
+      stat = "identity"
+      # , fill = "steelblue"
+    ) +
+    geom_text(aes(label = paste0(round(n/tot * 100, 1), "%")), vjust = -0.5) +
+    scale_y_continuous(
+      limits = c(0, 1),
+      labels = function(x) paste0(x*100, "%")
+    ) +
+    ylab("% incomplete") + xlab("event") +
+    ggtitle(paste0(params$dag)) +
+    # coord_flip() +
+    theme_minimal() +
+    theme(
+      axis.text = element_text(size = 12),
+      axis.title = element_text(size = 14)
+    )
+
+}           
+  
+```
+
+
+```{r}
+if(params$app == "completeness") {
+  knitr::kable(dat_completeness,
+               format = "html",  caption = "Reported NAs\\label{tab:nas}")
+} else{
+  knitr::kable(dat_progress,
+               format = "html",  caption = "Incomplete visit events\\label{tab:nas}")
+}
+```
+
